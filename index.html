@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
+<title>Mundial 2026 · Tablero</title>
+<meta name="theme-color" content="#0b1322">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mundial 26">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1322; --surf:#152038; --surf2:#1c2b49; --line:#26375c;
+    --ink:#eaf1ff; --mut:#8da3c7; --faint:#5e739b;
+    --led:#9bf03c; --gold:#f5c451; --cyan:#4fd2e8; --coral:#ff6b6b;
+    --shadow:0 12px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 480px at 85% -10%, #16224380 0, transparent 60%),
+      radial-gradient(900px 460px at -10% 0%, #1a2a4f66 0, transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:'Inter',system-ui,sans-serif;
+    -webkit-text-size-adjust:100%; padding-bottom:64px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 12px}
+
+  header.board{position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg,#0b1322f4,#0b1322e0);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .board-row{display:flex;align-items:center;gap:10px;padding:11px 0 9px;flex-wrap:wrap}
+  .crest{font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:.03em;
+    font-size:clamp(19px,5.6vw,28px);line-height:.95;text-transform:uppercase;display:flex;align-items:baseline;gap:7px}
+  .crest b{color:var(--led)}
+  .crest small{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:10px;letter-spacing:.16em;
+    color:var(--faint);align-self:center;border:1px solid var(--line);padding:3px 6px;border-radius:6px}
+  .spacer{flex:1}
+  .ledstrip{display:flex;gap:8px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace}
+  .led-cell{background:#0a0f1d;border:1px solid var(--line);border-radius:8px;padding:5px 9px;min-width:66px}
+  .led-cell span{display:block;color:var(--faint);font-size:8.5px;letter-spacing:.14em;margin-bottom:2px}
+  .led-cell b{color:var(--led);font-size:14px}
+  .led-cell.gold b{color:var(--gold)}
+  .tabs{display:flex;gap:6px;padding:0 0 11px;align-items:stretch}
+  .tab{flex:1;text-align:center;cursor:pointer;user-select:none;font-family:'Oswald',sans-serif;
+    text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:600;padding:11px 6px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surf);color:var(--mut);transition:.15s}
+  .tab.on{background:var(--led);color:#0a1120;border-color:var(--led);box-shadow:0 6px 18px #9bf03c30}
+  .iconbtn{cursor:pointer;border:1px solid var(--line);background:var(--surf);color:var(--mut);
+    border-radius:10px;padding:0 13px;font-family:'JetBrains Mono',monospace;font-size:12px;display:flex;align-items:center;gap:6px}
+  .iconbtn.acc{border-color:var(--cyan);color:var(--cyan)}
+  .iconbtn:active{transform:scale(.97)}
+  .prog{height:4px;background:#0a0f1d;border-radius:99px;overflow:hidden;margin:0 0 14px}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--led));width:0;transition:width .4s}
+
+  section.view{display:none;animation:fade .25s ease}
+  section.view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px}
+  .gcard{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .ghead{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#1a2742,#152038)}
+  .gtag{font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;background:var(--surf2);color:var(--ink);
+    width:29px;height:29px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line)}
+  .ghead h3{margin:0;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:12.5px;color:var(--mut);font-weight:500}
+  .ghead .gstate{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--faint)}
+
+  table.stand{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.stand th{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:9px;letter-spacing:.1em;
+    color:var(--faint);text-transform:uppercase;padding:7px 5px;text-align:center;border-bottom:1px solid var(--line)}
+  table.stand th.lft,table.stand td.lft{text-align:left}
+  table.stand td{padding:7px 5px;text-align:center;border-bottom:1px solid #1c2b4955;font-variant-numeric:tabular-nums}
+  table.stand tr:last-child td{border-bottom:none}
+  .team{display:flex;align-items:center;gap:6px;font-weight:500}
+  .team .fl{font-size:15px;width:19px;text-align:center;flex:none}
+  .team .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px}
+  .pos{font-family:'JetBrains Mono',monospace;font-weight:700}
+  .pts{font-family:'JetBrains Mono',monospace;font-weight:700}
+  tr.q1 .pos{color:var(--gold)} tr.q1{background:#f5c45108}
+  tr.q2 .pos{color:var(--led)}  tr.q2{background:#9bf03c08}
+  tr.q3 .pos{color:var(--cyan)}
+  tr.out .pos{color:var(--coral)} tr.out .nm{color:var(--mut)}
+  .badge{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.04em;padding:2px 4px;border-radius:5px;margin-left:5px;vertical-align:middle}
+  .b-gold{background:#f5c45120;color:var(--gold)} .b-led{background:#9bf03c20;color:var(--led)} .b-cyan{background:#4fd2e820;color:var(--cyan)}
+
+  .fix{padding:4px 9px 11px}
+  .md{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--faint);margin:9px 3px 3px;text-transform:uppercase}
+  .m{padding:7px 6px;border-radius:9px;border:1px solid transparent}
+  .m+.m{margin-top:2px}
+  .m .row1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px}
+  .m .h{justify-self:end;text-align:right}.m .a{justify-self:start;text-align:left}
+  .m .side{display:flex;align-items:center;gap:6px;min-width:0}
+  .m .a .side{flex-direction:row-reverse}
+  .m .side .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m .side .fl{font-size:14px;width:17px;text-align:center;flex:none}
+  .sc{display:flex;align-items:center;gap:4px}
+  input.in{width:33px;height:34px;text-align:center;border-radius:8px;border:1px solid var(--line);
+    background:#0a0f1d;color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;-moz-appearance:textfield}
+  input.in:focus{outline:none;border-color:var(--led);box-shadow:0 0 0 2px #9bf03c33}
+  input.in::-webkit-outer-spin-button,input.in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input.in:disabled{opacity:.4}
+  .vs{font-family:'JetBrains Mono',monospace;color:var(--faint);font-size:11px}
+  .meta{margin-top:5px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.02em;color:var(--faint);
+    text-align:center;line-height:1.5}
+  .meta b{color:var(--cyan);font-weight:500}
+
+  .round h2{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:15px;font-weight:600;
+    color:var(--ink);margin:22px 3px 4px;display:flex;align-items:center;gap:9px}
+  .round h2 em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--faint);font-weight:500}
+  .round h2 .ln{flex:1;height:1px;background:var(--line)}
+  .ko-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:11px}
+  .ko{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:9px 11px;box-shadow:var(--shadow)}
+  .ko .mno{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;color:var(--faint);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+  .ko .kside{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:5px 4px;border-radius:8px}
+  .ko .kside.win{background:#9bf03c12}
+  .ko .kside .side{display:flex;align-items:center;gap:7px;min-width:0}
+  .ko .kside .side .fl{font-size:15px;width:19px;text-align:center;flex:none}
+  .ko .kside .side .nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ko .kside .side .nm.ph{color:var(--faint);font-weight:400;font-family:'JetBrains Mono',monospace;font-size:11px}
+  .ko .kside.win .nm{color:var(--led)}
+  .ko .kmeta{margin-top:7px;padding-top:7px;border-top:1px solid #1c2b4988;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);line-height:1.5}
+  .ko .kmeta b{color:var(--cyan);font-weight:500}
+  .ko .pen{display:flex;align-items:center;gap:6px;margin-top:7px}
+  .ko .pen span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;color:var(--cyan)}
+  .ko .pen button{cursor:pointer;border:1px solid var(--line);background:#0a0f1d;color:var(--mut);border-radius:7px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;padding:6px 9px}
+  .ko .pen button.sel{border-color:var(--led);color:var(--led)}
+  .champ{margin:18px 0 4px;background:linear-gradient(135deg,#1d2747,#141d33);border:1px solid var(--gold);
+    border-radius:14px;padding:16px;text-align:center;box-shadow:0 12px 40px #f5c45122}
+  .champ .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.26em;color:var(--gold)}
+  .champ .who{font-family:'Oswald',sans-serif;font-weight:700;font-size:28px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:11px}
+  .champ .who .ph{color:var(--faint);font-size:17px;font-weight:400}
+
+  .panel{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px 0;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 4px;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:14px}
+  .panel p.sub{margin:0 0 11px;color:var(--mut);font-size:12px;line-height:1.5}
+  .thirds{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+  .third{display:flex;align-items:center;gap:7px;background:#0e182f;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12px}
+  .third .rk{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--faint);width:16px}
+  .third.qy{border-color:#4fd2e855} .third.qy .rk{color:var(--cyan)}
+  .third .gp{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint)}
+  .third.qy .gp{color:var(--cyan)}
+
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin:12px 3px 2px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .note{color:var(--faint);font-size:11px;line-height:1.6;margin:16px 3px 0;max-width:840px}
+  .note b{color:var(--mut);font-weight:600}
+  .hidden{display:none!important}
+
+  /* banderas SVG */
+  img.fl{width:20px;height:15px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(2,6,16,.55);
+    vertical-align:middle;flex:none;display:inline-block;background:#0a0f1d}
+  .team img.fl{width:20px;height:15px}
+  .m .side img.fl{width:18px;height:13px}
+  .ko .kside .side img.fl{width:21px;height:16px}
+  .third img.fl{width:18px;height:13px}
+  .flw{display:inline-flex;flex:none}
+  img.fl-xl{width:46px;height:34px;border-radius:3px}
+  img.fl-led{width:22px;height:15px;border-radius:2px}
+
+  /* banner */
+  .hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;margin:12px 0 4px;
+    background:linear-gradient(120deg,#16224d 0,#0e1830 58%,#101a36 100%);box-shadow:var(--shadow)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+    radial-gradient(440px 190px at 90% -25%, #9bf03c26 0, transparent 70%),
+    radial-gradient(360px 170px at 6% 125%, #4fd2e81f 0, transparent 70%)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:linear-gradient(90deg,var(--led),var(--cyan),var(--gold))}
+  .hero-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 18px 17px}
+  .hero-l{min-width:188px}
+  .hero .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+  .hero .big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(48px,14vw,78px);line-height:.88;letter-spacing:.01em;margin:2px 0 3px;
+    background:linear-gradient(92deg,var(--led),#e4ffb0 42%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .sub{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;color:var(--mut)}
+  .hero-r{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+  .hero-r .lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+  .hosts{display:flex;gap:7px}
+  .host{display:flex;align-items:center;gap:6px;background:#0a0f1d80;border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+  .host img{width:25px;height:18px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px rgba(2,6,16,.55)}
+  .host span{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.03em;color:var(--ink)}
+  @media(max-width:480px){ .hero-r{align-items:flex-start;width:100%} .host span{display:none} .host{padding:6px} }
+
+  /* install pill */
+  #installPill{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;
+    background:var(--led);color:#0a1120;border:none;border-radius:12px;padding:13px 16px;font-family:'Oswald',sans-serif;
+    text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:14px;box-shadow:0 10px 30px #9bf03c44;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
+  #installPill .arrow{font-size:18px;line-height:1}
+  #installPill.hide{display:none!important}
+  /* toast iOS */
+  #iosToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:65;
+    background:#1c2b49;border:1px solid var(--cyan);border-radius:10px;padding:10px 16px;font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:var(--ink);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;
+    opacity:0;transition:opacity .25s}
+  #iosToast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="board">
+  <div class="wrap">
+    <div class="board-row">
+      <div class="crest">Mundial<b>26</b><small>USA·MEX·CAN</small></div>
+      <div class="spacer"></div>
+      <div class="ledstrip">
+        <div class="led-cell"><span>FASE</span><b id="ledPhase">GRUPOS</b></div>
+        <div class="led-cell"><span>JUGADOS</span><b id="ledMatches">0/104</b></div>
+        <div class="led-cell gold"><span>CAMPEÓN</span><b id="ledChamp">—</b></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" data-v="groups" id="tabGroups">Grupos</div>
+      <div class="tab" data-v="ko" id="tabKo">Eliminación</div>
+      <button class="iconbtn acc" id="helpBtn" title="Instalar">⤓ App</button>
+      <button class="iconbtn" id="resetBtn" title="Reiniciar">↺</button>
+    </div>
+    <div class="prog"><i id="progBar"></i></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-in">
+      <div class="hero-l">
+        <div class="eyebrow">Copa Mundial de la FIFA</div>
+        <div class="big">2026</div>
+        <div class="sub">11 jun – 19 jul · 48 selecciones · 104 partidos</div>
+      </div>
+      <div class="hero-r">
+        <div class="lbl">Países anfitriones</div>
+        <div class="hosts">
+          <div class="host"><img src="flags/ca.svg" alt="Canadá"><span>Canadá</span></div>
+          <div class="host"><img src="flags/mx.svg" alt="México"><span>México</span></div>
+          <div class="host"><img src="flags/us.svg" alt="Estados Unidos"><span>EE.&nbsp;UU.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="view on" id="viewGroups">
+    <div class="legend">
+      <span><i style="background:var(--gold)"></i>1º clasifica</span>
+      <span><i style="background:var(--led)"></i>2º clasifica</span>
+      <span><i style="background:var(--cyan)"></i>mejor 3º</span>
+      <span><i style="background:var(--coral)"></i>eliminado</span>
+      <span style="color:var(--faint)">· horarios en GMT-5 (Colombia)</span>
+    </div>
+    <div class="grid" id="groupsGrid"></div>
+    <div class="note" id="rulesNote"></div>
+  </section>
+
+  <section class="view" id="viewKo">
+    <div class="champ"><div class="lbl">CAMPEÓN DEL MUNDO</div><div class="who" id="champWho"><span class="ph">Por definir</span></div></div>
+    <div class="panel" id="thirdsPanel"><h3>Los 8 mejores terceros</h3><p class="sub" id="thirdsSub"></p><div class="thirds" id="thirdsList"></div></div>
+    <div id="koWrap"></div>
+    <div class="note">
+      <b>Reglas.</b> Clasifican los dos primeros de cada grupo (24) más los 8 mejores terceros, a dieciseisavos. En eliminación, si hay empate define el ganador por penales. El cruce de cada tercero contra un primero sigue la matriz oficial de la FIFA (Anexo C); la app calcula una asignación válida que respeta los grupos elegibles de cada llave. Horarios en GMT-5 (Colombia).
+    </div>
+  </section>
+</main>
+
+<button id="installPill"><span class="arrow">⤓</span> Instalar como app</button>
+<div id="iosToast">⬆️ Toca Compartir → "Agregar a pantalla de inicio"</div>
+
+<script>
+"use strict";
+/* Capturar beforeinstallprompt lo más temprano posible */
+let _deferredInstall = null;
+window.addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); _deferredInstall = ev; });
+/* Registrar SW inmediatamente (no esperar load) */
+if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+/* ============ EQUIPOS (sorteo 5-dic-2025 + repescas marzo 2026) ============ */
+const GROUPS = {
+  A:[["México","mx"],["Sudáfrica","za"],["Corea del Sur","kr"],["Chequia","cz"]],
+  B:[["Canadá","ca"],["Suiza","ch"],["Catar","qa"],["Bosnia y Herz.","ba"]],
+  C:[["Brasil","br"],["Marruecos","ma"],["Escocia","gb-sct"],["Haití","ht"]],
+  D:[["Estados Unidos","us"],["Paraguay","py"],["Australia","au"],["Turquía","tr"]],
+  E:[["Alemania","de"],["Ecuador","ec"],["Costa de Marfil","ci"],["Curazao","cw"]],
+  F:[["Países Bajos","nl"],["Japón","jp"],["Túnez","tn"],["Suecia","se"]],
+  G:[["Bélgica","be"],["Egipto","eg"],["Irán","ir"],["Nueva Zelanda","nz"]],
+  H:[["España","es"],["Uruguay","uy"],["Arabia Saudí","sa"],["Cabo Verde","cv"]],
+  I:[["Francia","fr"],["Senegal","sn"],["Noruega","no"],["Irak","iq"]],
+  J:[["Argentina","ar"],["Austria","at"],["Argelia","dz"],["Jordania","jo"]],
+  K:[["Portugal","pt"],["Colombia","co"],["Uzbekistán","uz"],["RD Congo","cd"]],
+  L:[["Inglaterra","gb-eng"],["Croacia","hr"],["Ghana","gh"],["Panamá","pa"]]
+};
+const GL=Object.keys(GROUPS);
+const FLAG_CDN="https://cdn.jsdelivr.net/npm/flag-icons@7/flags/4x3/";
+function flagImg(code,cls){
+  const e='onerror="this.onerror=null;this.src=this.dataset.fb"';
+  return '<img class="fl'+(cls?' '+cls:'')+'" src="flags/'+code+'.svg" data-fb="'+FLAG_CDN+code+'.svg" '+e+' alt="">';
+}
+
+/* sedes */
+const VEN={
+  mex:"Estadio Azteca · Ciudad de México", gdl:"Estadio Akron · Guadalajara", mty:"Estadio BBVA · Monterrey",
+  lax:"SoFi Stadium · Los Ángeles", sfo:"Levi's Stadium · San Francisco", sea:"Lumen Field · Seattle",
+  van:"BC Place · Vancouver", hou:"NRG Stadium · Houston", dal:"AT&T Stadium · Dallas",
+  kan:"Arrowhead Stadium · Kansas City", atl:"Mercedes-Benz Stadium · Atlanta", bos:"Gillette Stadium · Boston",
+  phi:"Lincoln Financial Field · Filadelfia", nyc:"MetLife Stadium · Nueva York/NJ", mia:"Hard Rock Stadium · Miami",
+  tor:"BMO Field · Toronto"
+};
+
+/* calendario fase de grupos: [idxLocal, idxVisita, fechaUK, horaUK, sede] (UK=BST=UTC+1) */
+const GFIX={
+ A:[[0,1,"2026-06-11","20:00","mex"],[2,3,"2026-06-12","03:00","gdl"],[3,1,"2026-06-18","17:00","atl"],[0,2,"2026-06-19","02:00","gdl"],[1,2,"2026-06-25","02:00","mty"],[3,0,"2026-06-25","02:00","mex"]],
+ B:[[0,3,"2026-06-12","20:00","tor"],[2,1,"2026-06-13","20:00","sfo"],[1,3,"2026-06-18","20:00","lax"],[0,2,"2026-06-18","23:00","van"],[1,0,"2026-06-24","20:00","van"],[3,2,"2026-06-24","20:00","sea"]],
+ C:[[0,1,"2026-06-13","23:00","nyc"],[3,2,"2026-06-14","02:00","bos"],[2,1,"2026-06-19","23:00","bos"],[0,3,"2026-06-20","01:30","phi"],[1,3,"2026-06-24","23:00","atl"],[2,0,"2026-06-24","23:00","mia"]],
+ D:[[0,1,"2026-06-13","03:00","lax"],[2,3,"2026-06-14","05:00","van"],[0,2,"2026-06-19","20:00","sea"],[3,1,"2026-06-20","04:00","sfo"],[3,0,"2026-06-26","03:00","lax"],[1,2,"2026-06-26","03:00","sfo"]],
+ E:[[0,3,"2026-06-14","18:00","hou"],[2,1,"2026-06-15","00:00","phi"],[0,2,"2026-06-20","21:00","tor"],[1,3,"2026-06-21","01:00","kan"],[3,2,"2026-06-25","21:00","phi"],[1,0,"2026-06-25","21:00","nyc"]],
+ F:[[0,1,"2026-06-14","21:00","dal"],[3,2,"2026-06-15","03:00","mty"],[0,3,"2026-06-20","18:00","hou"],[2,1,"2026-06-21","05:00","mty"],[2,0,"2026-06-26","00:00","kan"],[1,3,"2026-06-26","00:00","dal"]],
+ G:[[0,1,"2026-06-15","20:00","sea"],[2,3,"2026-06-16","02:00","lax"],[0,2,"2026-06-21","20:00","lax"],[3,1,"2026-06-22","02:00","van"],[3,0,"2026-06-27","04:00","van"],[1,2,"2026-06-27","04:00","sea"]],
+ H:[[0,3,"2026-06-15","17:00","atl"],[2,1,"2026-06-15","23:00","mia"],[0,2,"2026-06-21","17:00","atl"],[1,3,"2026-06-21","23:00","mia"],[3,2,"2026-06-27","01:00","hou"],[1,0,"2026-06-27","01:00","gdl"]],
+ I:[[0,1,"2026-06-16","20:00","nyc"],[3,2,"2026-06-16","23:00","bos"],[0,3,"2026-06-22","22:00","phi"],[2,1,"2026-06-23","01:00","tor"],[2,0,"2026-06-26","20:00","bos"],[1,3,"2026-06-26","20:00","tor"]],
+ J:[[0,2,"2026-06-17","02:00","kan"],[1,3,"2026-06-17","05:00","sfo"],[0,1,"2026-06-22","18:00","dal"],[3,2,"2026-06-23","04:00","sfo"],[2,1,"2026-06-28","03:00","kan"],[3,0,"2026-06-28","03:00","dal"]],
+ K:[[0,3,"2026-06-17","18:00","hou"],[2,1,"2026-06-18","03:00","mex"],[0,2,"2026-06-23","18:00","hou"],[1,3,"2026-06-24","03:00","gdl"],[1,0,"2026-06-28","00:30","mia"],[3,2,"2026-06-28","00:30","atl"]],
+ L:[[0,1,"2026-06-17","21:00","dal"],[2,3,"2026-06-18","00:00","tor"],[0,2,"2026-06-23","21:00","bos"],[3,1,"2026-06-24","00:00","bos"],[3,0,"2026-06-27","22:00","nyc"],[1,2,"2026-06-27","22:00","phi"]]
+};
+
+/* cuadro de eliminación + metadatos [fechaUK, horaUK, sede] */
+const KO={
+  m73:{r:"r32",a:"2A",b:"2B",dt:["2026-06-28","20:00","lax"]},
+  m74:{r:"r32",a:"1E",t:["A","B","C","D","F"],dt:["2026-06-29","21:30","bos"]},
+  m75:{r:"r32",a:"1F",b:"2C",dt:["2026-06-30","02:00","mty"]},
+  m76:{r:"r32",a:"1C",b:"2F",dt:["2026-06-29","18:00","hou"]},
+  m77:{r:"r32",a:"1I",t:["C","D","F","G","H"],dt:["2026-06-30","22:00","nyc"]},
+  m78:{r:"r32",a:"2E",b:"2I",dt:["2026-06-30","18:00","dal"]},
+  m79:{r:"r32",a:"1A",t:["C","E","F","H","I"],dt:["2026-07-01","02:00","mex"]},
+  m80:{r:"r32",a:"1L",t:["E","H","I","J","K"],dt:["2026-07-01","17:00","atl"]},
+  m81:{r:"r32",a:"1D",t:["B","E","F","I","J"],dt:["2026-07-02","01:00","sfo"]},
+  m82:{r:"r32",a:"1G",t:["A","E","H","I","J"],dt:["2026-07-01","21:00","sea"]},
+  m83:{r:"r32",a:"2K",b:"2L",dt:["2026-07-03","00:00","tor"]},
+  m84:{r:"r32",a:"1H",b:"2J",dt:["2026-07-02","20:00","lax"]},
+  m85:{r:"r32",a:"1B",t:["E","F","G","I","J"],dt:["2026-07-03","04:00","van"]},
+  m86:{r:"r32",a:"1J",b:"2H",dt:["2026-07-03","23:00","mia"]},
+  m87:{r:"r32",a:"1K",t:["D","E","I","J","L"],dt:["2026-07-04","02:30","kan"]},
+  m88:{r:"r32",a:"2D",b:"2G",dt:["2026-07-03","19:00","dal"]},
+  m89:{r:"r16",a:"W74",b:"W77",dt:["2026-07-04","22:00","phi"]},
+  m90:{r:"r16",a:"W73",b:"W75",dt:["2026-07-04","18:00","hou"]},
+  m91:{r:"r16",a:"W76",b:"W78",dt:["2026-07-05","21:00","nyc"]},
+  m92:{r:"r16",a:"W79",b:"W80",dt:["2026-07-06","01:00","mex"]},
+  m93:{r:"r16",a:"W83",b:"W84",dt:["2026-07-06","20:00","dal"]},
+  m94:{r:"r16",a:"W81",b:"W82",dt:["2026-07-07","01:00","sea"]},
+  m95:{r:"r16",a:"W86",b:"W88",dt:["2026-07-07","17:00","atl"]},
+  m96:{r:"r16",a:"W85",b:"W87",dt:["2026-07-07","21:00","van"]},
+  m97:{r:"qf",a:"W89",b:"W90",dt:["2026-07-09","21:00","bos"]},
+  m98:{r:"qf",a:"W91",b:"W92",dt:["2026-07-10","20:00","lax"]},
+  m99:{r:"qf",a:"W93",b:"W94",dt:["2026-07-11","22:00","mia"]},
+  m100:{r:"qf",a:"W95",b:"W96",dt:["2026-07-12","02:00","kan"]},
+  m101:{r:"sf",a:"W97",b:"W98",dt:["2026-07-14","20:00","dal"]},
+  m102:{r:"sf",a:"W99",b:"W100",dt:["2026-07-15","20:00","atl"]},
+  m103:{r:"tp",a:"L101",b:"L102",dt:["2026-07-18","22:00","mia"]},
+  m104:{r:"f",a:"W101",b:"W102",dt:["2026-07-19","20:00","nyc"]}
+};
+const ROUNDS=[
+  {key:"r32",name:"Dieciseisavos de final",tag:"32→16",ids:["m73","m74","m75","m76","m77","m78","m79","m80","m81","m82","m83","m84","m85","m86","m87","m88"]},
+  {key:"r16",name:"Octavos de final",tag:"16→8",ids:["m89","m90","m91","m92","m93","m94","m95","m96"]},
+  {key:"qf",name:"Cuartos de final",tag:"8→4",ids:["m97","m98","m99","m100"]},
+  {key:"sf",name:"Semifinales",tag:"4→2",ids:["m101","m102"]},
+  {key:"tp",name:"Tercer puesto",tag:"play-off",ids:["m103"]},
+  {key:"f",name:"Final",tag:"campeón",ids:["m104"]}
+];
+
+/* ============ HORA GMT-5 (UK BST -> UTC -> America/Bogota) ============ */
+const dCache={};
+function coDate(ukDate,ukTime){
+  const k=ukDate+ukTime; if(dCache[k]) return dCache[k];
+  const [Y,M,D]=ukDate.split("-").map(Number), [h,m]=ukTime.split(":").map(Number);
+  const d=new Date(Date.UTC(Y,M-1,D,h-1,m)); // BST = UTC+1
+  let f,hr;
+  try{
+    f=new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",weekday:"short",day:"2-digit",month:"short"}).format(d);
+    hr=new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",hour:"numeric",minute:"2-digit",hour12:true}).format(d);
+  }catch(e){ const c=new Date(d.getTime()-5*3600000); f=c.toUTCString().slice(0,11); hr=c.toUTCString().slice(17,22); }
+  f=f.replace(/,/g,"").replace(/\sde\s/g," ").replace(/\./g,"").replace(/\bsept\b/,"sep");
+  hr=hr.replace(/\s*([ap])\.?\s*m\.?/i,(mt,p)=>" "+p.toUpperCase()+"M");
+  const o={f,hr}; dCache[k]=o; return o;
+}
+function metaLine(dt){ const c=coDate(dt[0],dt[1]); return VEN[dt[2]]+" · <b>"+c.f+" · "+c.hr+"</b>"; }
+
+/* ============ ESTADO + PERSISTENCIA (localStorage → Claude → memoria) ============ */
+let SC={}; const KEY="mundial2026_v2"; const MEM={};
+async function loadState(){
+  try{ const v=localStorage.getItem(KEY); if(v){return JSON.parse(v);} }catch(e){}
+  try{ if(window.storage){ const r=await window.storage.get(KEY,false); if(r&&r.value) return JSON.parse(r.value);} }catch(e){}
+  try{ if(MEM[KEY]) return JSON.parse(MEM[KEY]); }catch(e){}
+  return {};
+}
+let saveT=null;
+function save(){ if(saveT)clearTimeout(saveT); saveT=setTimeout(()=>{
+  const s=JSON.stringify(SC); let ok=false;
+  try{ localStorage.setItem(KEY,s); ok=true; }catch(e){}
+  MEM[KEY]=s;
+  if(!ok){ try{ if(window.storage) window.storage.set(KEY,s,false);}catch(e){} }
+},220); }
+async function clearStore(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  try{ if(window.storage) await window.storage.delete(KEY,false);}catch(e){}
+  delete MEM[KEY];
+}
+function getSC(id){ if(!SC[id]) SC[id]={h:null,a:null,pen:null}; return SC[id]; }
+function played(id){ const s=SC[id]; return s&&Number.isInteger(s.h)&&Number.isInteger(s.a); }
+
+/* ============ ESTÁNDINGS ============ */
+function blank(i){return {i,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};}
+function computeGroup(g){
+  const rows=[blank(0),blank(1),blank(2),blank(3)];
+  GFIX[g].forEach((fx,i)=>{ const id="g"+g+"-"+i; if(!played(id))return;
+    const s=SC[id],L=rows[fx[0]],V=rows[fx[1]];
+    L.pj++;V.pj++; L.gf+=s.h;L.gc+=s.a;V.gf+=s.a;V.gc+=s.h;
+    if(s.h>s.a){L.pg++;L.pts+=3;V.pp++;} else if(s.h<s.a){V.pg++;V.pts+=3;L.pp++;} else {L.pe++;V.pe++;L.pts++;V.pts++;}
+  });
+  rows.forEach(r=>r.dg=r.gf-r.gc);
+  const h2h=(idx)=>{ const m={}; idx.forEach(x=>m[x]={pts:0,dg:0,gf:0});
+    GFIX[g].forEach((fx,i)=>{ const id="g"+g+"-"+i; if(!played(id))return; const li=fx[0],vi=fx[1]; if(!(li in m)||!(vi in m))return;
+      const s=SC[id]; m[li].gf+=s.h;m[li].dg+=s.h-s.a; m[vi].gf+=s.a;m[vi].dg+=s.a-s.h;
+      if(s.h>s.a)m[li].pts+=3; else if(s.h<s.a)m[vi].pts+=3; else {m[li].pts++;m[vi].pts++;} });
+    return m; };
+  rows.sort((x,y)=> y.pts-x.pts||y.dg-x.dg||y.gf-x.gf||x.i-y.i);
+  for(let a=0;a<rows.length;){ let b=a+1;
+    while(b<rows.length&&rows[b].pts===rows[a].pts&&rows[b].dg===rows[a].dg&&rows[b].gf===rows[a].gf)b++;
+    if(b-a>1){ const seg=rows.slice(a,b), mm=h2h(seg.map(r=>r.i));
+      seg.sort((x,y)=> mm[y.i].pts-mm[x.i].pts||mm[y.i].dg-mm[x.i].dg||mm[y.i].gf-mm[x.i].gf||x.i-y.i);
+      for(let q=a;q<b;q++)rows[q]=seg[q-a]; }
+    a=b; }
+  return rows;
+}
+function groupDone(g){ for(let i=0;i<6;i++) if(!played("g"+g+"-"+i)) return false; return true; }
+
+/* ============ TERCEROS + ANEXO C ============ */
+function thirdsRanking(stand){
+  const arr=GL.map(g=>{const r=stand[g][2];return{g,pts:r.pts,dg:r.dg,gf:r.gf};});
+  arr.sort((x,y)=> y.pts-x.pts||y.dg-x.dg||y.gf-x.gf||GL.indexOf(x.g)-GL.indexOf(y.g));
+  return arr;
+}
+function assignThirds(qual){
+  const slots=["m74","m77","m79","m80","m81","m82","m85","m87"];
+  const elig={}; slots.forEach(s=> elig[s]=KO[s].t.filter(g=>qual.includes(g)));
+  const res={},used=new Set();
+  function bt(order){ if(order.length===0) return qual.every(g=>used.has(g));
+    order.sort((a,b)=> elig[a].filter(g=>!used.has(g)).length-elig[b].filter(g=>!used.has(g)).length);
+    const s=order[0],rest=order.slice(1);
+    for(const g of elig[s]){ if(used.has(g))continue; used.add(g);res[s]=g; if(bt(rest.slice()))return true; used.delete(g);delete res[s]; }
+    return false; }
+  return bt(slots.slice())?res:null;
+}
+
+/* ============ RESOLVER LLAVES ============ */
+let CTX=null;
+function teamObj(g,pos){const r=CTX.stand[g][pos],t=GROUPS[g][r.i];return{name:t[0],fl:t[1]};}
+function resolveCode(c){
+  if(c[0]==="1"||c[0]==="2"){const pos=c[0]==="1"?0:1,g=c[1];return CTX.done[g]?teamObj(g,pos):null;}
+  if(c[0]==="3"){const g=c[1];return CTX.done[g]?teamObj(g,2):null;}
+  if(c[0]==="W")return winnerOf("m"+c.slice(1));
+  if(c[0]==="L")return loserOf("m"+c.slice(1));
+  return null;
+}
+function labelFor(c,mid){
+  if(c==="T")return "3º ("+KO[mid].t.join("/")+")";
+  if(c[0]==="1")return "1º "+c[1]; if(c[0]==="2")return "2º "+c[1]; if(c[0]==="3")return "3º "+c[1];
+  if(c[0]==="W")return "Ganador P"+c.slice(1); if(c[0]==="L")return "Perdedor P"+c.slice(1); return "—";
+}
+function participants(mid){
+  const m=KO[mid],A=resolveCode(m.a); let B=null,bcode=m.b;
+  if(m.t){ const g=CTX.thirdAssign&&CTX.thirdAssign[mid]; if(g){bcode="3"+g;B=resolveCode(bcode);} else bcode="T"; }
+  else B=resolveCode(m.b);
+  return {A,B,aCode:m.a,bCode:bcode};
+}
+function winnerOf(mid){ const p=participants(mid); if(!p.A||!p.B)return null;
+  const s=SC[mid]; if(!(s&&Number.isInteger(s.h)&&Number.isInteger(s.a)))return null;
+  if(s.h>s.a)return p.A; if(s.a>s.h)return p.B; if(s.pen==="a")return p.A; if(s.pen==="b")return p.B; return null; }
+function loserOf(mid){ const p=participants(mid); if(!p.A||!p.B)return null; const w=winnerOf(mid); if(!w)return null; return w===p.A?p.B:p.A; }
+
+/* ============ BUILD ============ */
+function buildGroups(){
+  const grid=document.getElementById("groupsGrid"); grid.innerHTML="";
+  GL.forEach(g=>{
+    const card=document.createElement("div"); card.className="gcard";
+    card.innerHTML='<div class="ghead"><div class="gtag">'+g+'</div><h3>Grupo '+g+'</h3><div class="gstate" id="gst-'+g+'"></div></div>'+
+      '<table class="stand"><thead><tr><th class="lft" colspan="2">Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody id="tb-'+g+'"></tbody></table><div class="fix" id="fx-'+g+'"></div>';
+    grid.appendChild(card);
+    const fx=card.querySelector(".fix");
+    GFIX[g].forEach((m,i)=>{
+      const id="g"+g+"-"+i, L=GROUPS[g][m[0]], V=GROUPS[g][m[1]];
+      const row=document.createElement("div"); row.className="m";
+      row.innerHTML='<div class="row1"><div class="h side"><span class="nm"></span>'+flagImg(L[1])+'</div>'+
+        '<div class="sc"><input class="in" data-id="'+id+'" data-s="h" inputmode="numeric" maxlength="2"><span class="vs">:</span>'+
+        '<input class="in" data-id="'+id+'" data-s="a" inputmode="numeric" maxlength="2"></div>'+
+        '<div class="a side"><span class="nm"></span>'+flagImg(V[1])+'</div></div>'+
+        '<div class="meta">'+metaLine(m.slice(2))+'</div>';
+      row.querySelector(".h .nm").textContent=L[0];
+      row.querySelector(".a .nm").textContent=V[0];
+      fx.appendChild(row);
+    });
+  });
+}
+function buildKO(){
+  const wrap=document.getElementById("koWrap"); wrap.innerHTML="";
+  ROUNDS.forEach(rd=>{
+    const sec=document.createElement("div"); sec.className="round";
+    sec.innerHTML='<h2>'+rd.name+'<span class="ln"></span><em>'+rd.tag+'</em></h2><div class="ko-grid" id="rd-'+rd.key+'"></div>';
+    wrap.appendChild(sec);
+    const gridEl=sec.querySelector(".ko-grid");
+    rd.ids.forEach(mid=>{
+      const card=document.createElement("div"); card.className="ko"; card.id="ko-"+mid;
+      card.innerHTML='<div class="mno"><span>Partido '+mid.slice(1)+'</span><span id="koR-'+mid+'"></span></div>'+
+        '<div class="kside" id="ksA-'+mid+'"><div class="side"><span class="flw"></span><span class="nm ph"></span></div><input class="in" data-id="'+mid+'" data-s="h" inputmode="numeric" maxlength="2"></div>'+
+        '<div class="kside" id="ksB-'+mid+'"><div class="side"><span class="flw"></span><span class="nm ph"></span></div><input class="in" data-id="'+mid+'" data-s="a" inputmode="numeric" maxlength="2"></div>'+
+        '<div class="pen hidden" id="pen-'+mid+'"><span>PENALES →</span><button data-pen="a" data-mid="'+mid+'">Gana izq.</button><button data-pen="b" data-mid="'+mid+'">Gana der.</button></div>'+
+        '<div class="kmeta">'+metaLine(KO[mid].dt)+'</div>';
+      gridEl.appendChild(card);
+    });
+  });
+}
+function hydrate(){ document.querySelectorAll("input.in").forEach(inp=>{ const s=SC[inp.dataset.id]; if(!s)return;
+  const v=inp.dataset.s==="h"?s.h:s.a; if(Number.isInteger(v))inp.value=v; }); }
+
+/* ============ REFRESH ============ */
+function refresh(){
+  const stand={},done={}; GL.forEach(g=>{stand[g]=computeGroup(g);done[g]=groupDone(g);});
+  const allDone=GL.every(g=>done[g]);
+  let ranking=null,qual=null,thirdAssign=null;
+  if(allDone){ ranking=thirdsRanking(stand); qual=ranking.slice(0,8).map(x=>x.g); thirdAssign=assignThirds(qual); }
+  CTX={stand,done,allDone,ranking,qual,thirdAssign};
+
+  GL.forEach(g=>{ const tb=document.getElementById("tb-"+g),rows=stand[g];
+    const isQ=allDone&&qual.includes(g); let html="";
+    rows.forEach((r,pos)=>{ const t=GROUPS[g][r.i]; let cls="",badge="";
+      if(pos===0){cls="q1";badge='<span class="badge b-gold">1º</span>';}
+      else if(pos===1){cls="q2";badge='<span class="badge b-led">2º</span>';}
+      else if(pos===2){ if(allDone){cls=isQ?"q3":"out"; if(isQ)badge='<span class="badge b-cyan">3º·CLAS</span>';} else cls="q3"; }
+      else cls="out";
+      html+='<tr class="'+cls+'"><td style="width:16px"><span class="pos">'+(pos+1)+'</span></td>'+
+        '<td class="lft"><div class="team">'+flagImg(t[1])+'<span class="nm">'+t[0]+'</span>'+badge+'</div></td>'+
+        '<td>'+r.pj+'</td><td>'+r.gf+'</td><td>'+r.gc+'</td><td>'+(r.dg>0?"+":"")+r.dg+'</td><td class="pts">'+r.pts+'</td></tr>';
+    });
+    tb.innerHTML=html;
+    let pl=0; for(let i=0;i<6;i++) if(played("g"+g+"-"+i))pl++;
+    document.getElementById("gst-"+g).textContent=done[g]?"COMPLETO":pl+"/6";
+  });
+
+  const sub=document.getElementById("thirdsSub"),list=document.getElementById("thirdsList");
+  if(!allDone){ sub.textContent="Disponible al cerrar la fase de grupos. Se comparan los 12 terceros entre sí (puntos → diferencia → goles a favor); los 8 mejores avanzan."; list.innerHTML=""; }
+  else { sub.textContent="Ordenados por puntos → diferencia de goles → goles a favor. Los 8 primeros (cian) clasifican.";
+    list.innerHTML=ranking.map((x,i)=>{ const r=stand[x.g][2],t=GROUPS[x.g][r.i],q=i<8;
+      return '<div class="third'+(q?' qy':'')+'"><span class="rk">'+(i+1)+'</span>'+flagImg(t[1])+'<span class="nm">'+t[0]+'</span><span class="gp">3º'+x.g+'·'+x.pts+'pt</span></div>'; }).join("");
+  }
+
+  ROUNDS.forEach(rd=>rd.ids.forEach(updateKO));
+
+  const champ=winnerOf("m104"),cw=document.getElementById("champWho");
+  if(champ){ cw.innerHTML=flagImg(champ.fl,"fl-xl")+champ.name; document.getElementById("ledChamp").innerHTML=flagImg(champ.fl,"fl-led"); }
+  else { cw.innerHTML='<span class="ph">Por definir</span>'; document.getElementById("ledChamp").textContent="—"; }
+
+  let pg=0; for(const g of GL) for(let i=0;i<6;i++) if(played("g"+g+"-"+i))pg++;
+  let pk=0; Object.keys(KO).forEach(mid=>{ if(played(mid))pk++; });
+  const total=pg+pk;
+  document.getElementById("ledMatches").textContent=total+"/104";
+  document.getElementById("progBar").style.width=(total/104*100)+"%";
+  let phase="GRUPOS"; if(champ)phase="FIN"; else if(pk>=30)phase="FINAL"; else if(pk>0)phase="ELIMIN."; else if(allDone)phase="16AVOS";
+  document.getElementById("ledPhase").textContent=phase;
+}
+function updateKO(mid){
+  const p=participants(mid);
+  const ksA=document.getElementById("ksA-"+mid),ksB=document.getElementById("ksB-"+mid);
+  const flA=ksA.querySelector(".flw"),nmA=ksA.querySelector(".nm"),flB=ksB.querySelector(".flw"),nmB=ksB.querySelector(".nm");
+  const inA=ksA.querySelector("input"),inB=ksB.querySelector("input");
+  if(p.A){flA.innerHTML=flagImg(p.A.fl);nmA.textContent=p.A.name;nmA.classList.remove("ph");} else {flA.innerHTML="";nmA.textContent=labelFor(p.aCode,mid);nmA.classList.add("ph");}
+  if(p.B){flB.innerHTML=flagImg(p.B.fl);nmB.textContent=p.B.name;nmB.classList.remove("ph");} else {flB.innerHTML="";nmB.textContent=labelFor(p.bCode||"T",mid);nmB.classList.add("ph");}
+  const ready=!!(p.A&&p.B); inA.disabled=!ready; inB.disabled=!ready;
+  const s=SC[mid],w=winnerOf(mid);
+  ksA.classList.toggle("win",!!(w&&w===p.A)); ksB.classList.toggle("win",!!(w&&w===p.B));
+  const penBox=document.getElementById("pen-"+mid);
+  const tie=ready&&s&&Number.isInteger(s.h)&&Number.isInteger(s.a)&&s.h===s.a;
+  if(tie){ penBox.classList.remove("hidden"); penBox.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",s.pen===b.dataset.pen)); }
+  else penBox.classList.add("hidden");
+}
+
+/* ============ EVENTOS ============ */
+document.addEventListener("input",e=>{ const inp=e.target; if(!inp.classList||!inp.classList.contains("in"))return;
+  let v=inp.value.replace(/[^0-9]/g,"").slice(0,2); inp.value=v;
+  const s=getSC(inp.dataset.id),val=v===""?null:parseInt(v,10);
+  if(inp.dataset.s==="h")s.h=val; else s.a=val;
+  if(!(Number.isInteger(s.h)&&Number.isInteger(s.a)&&s.h===s.a))s.pen=null;
+  save(); refresh();
+});
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-pen]"); if(!b)return;
+  const s=getSC(b.dataset.mid); s.pen=(s.pen===b.dataset.pen)?null:b.dataset.pen; save(); refresh();
+});
+function switchView(v){ document.getElementById("tabGroups").classList.toggle("on",v==="groups");
+  document.getElementById("tabKo").classList.toggle("on",v==="ko");
+  document.getElementById("viewGroups").classList.toggle("on",v==="groups");
+  document.getElementById("viewKo").classList.toggle("on",v==="ko");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("tabGroups").onclick=()=>switchView("groups");
+document.getElementById("tabKo").onclick=()=>switchView("ko");
+document.getElementById("resetBtn").onclick=async()=>{ if(!confirm("¿Borrar todos los marcadores y empezar de cero?"))return;
+  SC={}; await clearStore(); document.querySelectorAll("input.in").forEach(i=>i.value=""); refresh();
+};
+document.getElementById("rulesNote").innerHTML='<b>Cómo se clasifica.</b> 12 grupos de 4 · victoria 3 pts, empate 1, derrota 0. Avanzan los dos primeros de cada grupo más los 8 mejores terceros (32 a dieciseisavos). Desempates en grupo: puntos → diferencia de goles → goles a favor → resultados entre los empatados. Toca «Eliminación» para ver el cuadro llenarse solo. Todos los horarios en GMT-5 (hora de Colombia).';
+
+/* ============ PWA: instalador directo ============ */
+function setupPWA(){
+  const standalone = window.matchMedia("(display-mode: standalone)").matches
+                  || window.navigator.standalone === true;
+
+  const ua  = navigator.userAgent;
+  const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+
+  const pill  = document.getElementById("installPill");
+  const toast = document.getElementById("iosToast");
+  const helpBtn = document.getElementById("helpBtn");
+
+  function hideInstall(){ pill.classList.add("hide"); helpBtn.style.display="none"; }
+
+  if(standalone){ hideInstall(); return; }
+
+  /* actualizar deferred si llega después del init */
+  window.addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); _deferredInstall = ev; });
+  window.addEventListener("appinstalled", hideInstall);
+
+  async function install(){
+    if(_deferredInstall){
+      _deferredInstall.prompt();
+      const { outcome } = await _deferredInstall.userChoice;
+      if(outcome === "accepted"){ _deferredInstall = null; hideInstall(); }
+    } else if(isIos){
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 4000);
+    }
+  }
+
+  pill.onclick = install;
+  helpBtn.onclick = install;
+}
+
+/* ============ INIT ============ */
+(async function(){
+  SC=await loadState();
+  buildGroups(); buildKO(); hydrate(); refresh(); setupPWA();
+})();
+</script>
+</body>
+</html>
